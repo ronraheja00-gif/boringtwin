@@ -1,0 +1,164 @@
+[
+ {
+  "name": "Zomato (Eternal)",
+  "symbol": "ZOMATO",
+  "price": 76.0,
+  "close": "2021-07-16",
+  "listed": "2021-07-23",
+  "lot": 195,
+  "source": "https://chittorgarh.com/ipo/zomato-ipo/1126"
+ },
+ {
+  "name": "Nykaa",
+  "symbol": "NYKAA",
+  "price": 1125.0,
+  "close": "2021-11-01",
+  "listed": "2021-11-10",
+  "lot": 12,
+  "source": "https://www.chittorgarh.com/ipo_faqs/nykaa-ipo/1170/"
+ },
+ {
+  "name": "Paytm",
+  "symbol": "PAYTM",
+  "price": 2150.0,
+  "close": "2021-11-10",
+  "listed": "2021-11-18",
+  "lot": 6,
+  "source": "https://www.chittorgarh.com/ipo/Paytm-ipo/1128"
+ },
+ {
+  "name": "LIC",
+  "symbol": "LICI",
+  "price": 904.0,
+  "close": "2022-05-09",
+  "listed": "2022-05-17",
+  "lot": 15,
+  "source": "https://www.chittorgarh.com/ipo/lic-ipo/1221/"
+ },
+ {
+  "name": "Delhivery",
+  "symbol": "DELHIVERY",
+  "price": 487.0,
+  "close": "2022-05-13",
+  "listed": "2022-05-24",
+  "lot": 30,
+  "source": "https://www.chittorgarh.com/ipo/delhivery-ipo/1213/"
+ },
+ {
+  "name": "Honasa (Mamaearth)",
+  "symbol": "HONASA",
+  "price": 324.0,
+  "close": "2023-11-02",
+  "listed": "2023-11-07",
+  "lot": 46,
+  "source": "https://www.chittorgarh.com/ipo_faqs/mamaearth-ipo/1551/"
+ },
+ {
+  "name": "Tata Technologies",
+  "symbol": "TATATECH",
+  "price": 500.0,
+  "close": "2023-11-24",
+  "listed": "2023-11-30",
+  "lot": 30,
+  "source": "https://www.chittorgarh.com/ipo_faqs/tata-technologies-ipo/1418/"
+ },
+ {
+  "name": "Ola Electric",
+  "symbol": "OLAELEC",
+  "price": 76.0,
+  "close": "2024-08-06",
+  "listed": "2024-08-09",
+  "lot": 195,
+  "source": "https://www.chittorgarh.com/ipo/ola-electric-ipo/1765/"
+ },
+ {
+  "name": "Bajaj Housing Finance",
+  "symbol": "BAJAJHFL",
+  "price": 70.0,
+  "close": "2024-09-11",
+  "listed": "2024-09-16",
+  "lot": 214,
+  "source": "https://www.business-standard.com/amp/markets/ipo/bajaj-housing-finance-ltd-ipo-67886"
+ },
+ {
+  "name": "Hyundai Motor India",
+  "symbol": "HYUNDAI",
+  "price": 1960.0,
+  "close": "2024-10-17",
+  "listed": "2024-10-22",
+  "lot": 7,
+  "source": "https://www.chittorgarh.com/ipo/hyundai-motor-ipo/1879/"
+ },
+ {
+  "name": "Swiggy",
+  "symbol": "SWIGGY",
+  "price": 390.0,
+  "close": "2024-11-08",
+  "listed": "2024-11-13",
+  "lot": 38,
+  "source": "https://chittorgarh.com/ipo/swiggy-ipo/1896"
+ },
+ {
+  "name": "HDB Financial",
+  "symbol": "HDBFS",
+  "price": 740.0,
+  "close": "2025-06-27",
+  "listed": "2025-07-02",
+  "lot": 20,
+  "source": "https://www.chittorgarh.com/ipo/hdb-financial-ipo/2110/"
+ },
+ {
+  "name": "Urban Company",
+  "symbol": "URBANCO",
+  "price": 103.0,
+  "close": "2025-09-12",
+  "listed": "2025-09-17",
+  "lot": 145,
+  "source": "https://www.chittorgarh.com/ipo/urban-company-ipo/2425/"
+ },
+ {
+  "name": "Tata Capital",
+  "symbol": "TATACAP",
+  "price": 326.0,
+  "close": "2025-10-08",
+  "listed": "2025-10-13",
+  "lot": 46,
+  "source": "https://oga-prod.angelone.in/news/ipos/year-ender-2025-top-ipos-by-issue-size-from-tata-capital-to-icici-prudential-amc-that-captivated-investors"
+ },
+ {
+  "name": "LG Electronics India",
+  "symbol": "LGEINDIA",
+  "price": 1140.0,
+  "close": "2025-10-09",
+  "listed": "2025-10-14",
+  "lot": 13,
+  "source": "https://www.kotakneo.com/ipo/lg-electronics-india-ltd-ipo/"
+ },
+ {
+  "name": "Lenskart",
+  "symbol": "LENSKART",
+  "price": 402.0,
+  "close": "2025-11-04",
+  "listed": "2025-11-10",
+  "lot": 37,
+  "source": "https://www.chittorgarh.com/ipo/lenskart-solutions-ipo/2551/"
+ },
+ {
+  "name": "Groww",
+  "symbol": "GROWW",
+  "price": 100.0,
+  "close": "2025-11-07",
+  "listed": "2025-11-12",
+  "lot": 150,
+  "source": "https://www.indiatvnews.com/business/markets/lenskart-ipo-gmp-day-3-vs-groww-gmp-day-1-studds-accessories-gmp-share-listing-dates-grey-market-premium-subscription-status-2025-11-04-1015723"
+ },
+ {
+  "name": "Meesho",
+  "symbol": "MEESHO",
+  "price": 111.0,
+  "close": "2025-12-05",
+  "listed": "2025-12-10",
+  "lot": 135,
+  "source": "https://www.chittorgarh.com/ipo_faqs/meesho-ipo/2516/"
+ }
+]
