@@ -39,8 +39,8 @@ export function Next({ m, book, market, update }: { m: Model | null; book: Book;
       <form className="card plan" onSubmit={save}>
         <header><h2>What are you about to do?</h2><span className="beta">Beta</span></header>
         <Pills label="What is it" value={kind} onChange={(v) => { setKind(v); setMsg(null) }} options={[['EQ', 'Buy shares'], ['FO', 'Trade F&O'], ['IPO', 'Apply for an IPO']]} />
-        <SymbolBox value={sym} onChange={setSym} kind={kind} />
-        <label>{kind === 'FO' ? 'Premium or margin you will put in' : 'Money you will put in'}<input type="number" required min="1" step="any" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+        <div className="two-up"><SymbolBox value={sym} onChange={setSym} kind={kind} />
+        <label>{kind === 'FO' ? 'Premium or margin' : 'Money you will put in'}<input type="number" required min="1" step="any" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></label></div>
         <div className="ask"><p>How sure are you that it will beat the index fund?</p><Sure value={sure} labels={SURE} onPick={setSure} /></div>
         <label>Why now?<input value={why} maxLength={140} onChange={(e) => setWhy(e.target.value)} placeholder="One line for your later self" /></label>
         {msg && <p role="status" className={'note ' + (msg.ok ? 'good' : 'bad')}><Icon n={msg.ok ? 'check' : 'warn'} /> {msg.t}</p>}

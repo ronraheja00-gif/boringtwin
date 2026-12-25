@@ -1,9 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 
 const P: Record<string, string> = {
   wallet: 'M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5H20V8H6.5A2.5 2.5 0 0 1 4 7.5ZM16 13.8h.01',
   twin: 'M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM15.5 11a3 3 0 1 0 0-6M3 19c.4-3.2 2.4-5 5.5-5s5.100 1.800 5.500 5M16 14.100c2.800.200 4.600 1.900 5 4.900',
-  gap: 'M4 6h16M4 18h16M12 9v6M9.800 10.800 12 8.600l2.200 2.200M9.800 13.200 12 15.400l2.200-2.200',
+  gap: 'M8 19V5M4.500 8.500 8 5l3.500 3.500M16 5v14M12.500 15.500 16 19l3.500-3.500',
   fund: 'M4 19V9M9.300 19V5M14.700 19v-7M20 19V8',
   warn: 'M12 4 2.800 19.500h18.400L12 4ZM12 10v4.500M12 17h.01',
   tune: 'M6 4v7M6 15v5M12 4v3M12 11v9M18 4v9M18 17v3M4 13h4M10 9h4M16 15h4',
@@ -45,6 +45,6 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
 }
 export const Sure = ({ value, onPick, labels }: { value?: number; onPick: (n: number) => void; labels: string[] }) => (
   <div className="sure" role="group" aria-label="How sure were you?">
-    {labels.map((l, i) => <button type="button" key={l} aria-pressed={value === i + 1} onClick={() => onPick(i + 1)}><i style={{ height: 5 + i * 5 }} />{l}</button>)}
+    {labels.map((l, i) => <button type="button" key={l} aria-pressed={value === i + 1} onClick={() => onPick(i + 1)}><i style={{ height: 5 + i * 5, '--n': i + 1 } as CSSProperties} />{l}</button>)}
   </div>
 )

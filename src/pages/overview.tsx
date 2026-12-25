@@ -4,7 +4,7 @@ import type { Book } from '../lib/types'
 import { busyVsQuiet, type Decision } from '../lib/engine'
 import { Activity, Diverging, GapChart, Pair, type Range } from '../ui/charts'
 import { Pills, Sure } from '../ui/bits'
-import { day, inr, pct, short, FELT, SURE } from '../lib/format'
+import { day, inr, pct, money, signed, FELT, SURE } from '../lib/format'
 import { LotTable } from './table'
 
 type Update = (p: Partial<Book> | ((b: Book) => Partial<Book>)) => void
@@ -21,9 +21,9 @@ export function Overview({ m, book, update }: { m: Model; book: Book; update: Up
     <>
       <div className="deck">
         <section className="card chart-card">
-          <header><h2>You and your twin</h2><Pills label="Period" value={range} onChange={setRange} options={[['3M', '3M'], ['6M', '6M'], ['1Y', '1Y'], ['3Y', '3Y'], ['All', 'All']]} /></header>
+          <header><h2>Value over time</h2><Pills label="Period" value={range} onChange={setRange} options={[['3M', '3M'], ['6M', '6M'], ['1Y', '1Y'], ['3Y', '3Y'], ['All', 'All']]} /></header>
           <div className="figures">
-            <p><strong>{short(sim.putNow)}</strong><span>Money you put in</span></p>
+            <p><strong>{money(sim.putNow)}</strong><span>Money you put in</span></p>
             <p><strong>{sim.youRate == null ? 'Too early' : pct(sim.youRate)}</strong><span>Your yearly growth</span></p>
             <p><strong>{sim.twinRate == null ? 'Too early' : pct(sim.twinRate)}</strong><span>Twin's yearly growth</span></p>
           </div>
@@ -61,13 +61,14 @@ export function Confidence({ m, book, update }: { m: Model; book: Book; update: 
       ) : (
         <div className="q">
           <p className="hint">{day(cur.open)}</p>
-          <h3>{cur.segment === 'FO' ? 'You traded' : cur.segment === 'IPO' ? 'You got an allotment of' : 'You bought'} {cur.symbol} with {short(cur.put)}.</h3>
-          <p>How sure were you that it would beat a plain index fund?</p>
-          <Sure value={r} labels={SURE} onPick={(n) => { setShown(cur.key); update((b) => ({ ratings: { ...b.ratings, [cur.key]: n } })) }} />
+          <h3>{cur.segment === 'FO' ? 'You traded' : cur.segment === 'IPO' ? 'You got an allotment of' : 'You bought'} {cur.symbol} with {money(cur.put)}.</h3>
+          {!r && <><p>How sure were you that it would beat a plain index fund?</p>
+          <Sure value={r} labels={SURE} onPick={(n) => { setShown(cur.key); update((b) => ({ ratings: { ...b.ratings, [cur.key]: n } })) }} /></>}
           {r ? (
             <div className="answer">
-              <p>You were <b>{FELT[r - 1]}</b>. It {cur.pnl >= 0 ? 'made' : 'lost'} {inr(Math.abs(cur.pnl))} while the twin {cur.twinPnl >= 0 ? 'made' : 'lost'} {inr(Math.abs(cur.twinPnl))}.</p>
-              <button type="button" className="btn" onClick={() => setShown(null)}>Next one</button>
+              <p>You were <b>{FELT[r - 1]}</b>.</p>
+              <dl className="record"><div><dt>You made</dt><dd>{signed(cur.pnl)}</dd></div><div><dt>Your twin made</dt><dd>{signed(cur.twinPnl)}</dd></div><div><dt>Gap</dt><dd>{signed(cur.gap)}</dd></div></dl>
+              <div className="row"><button type="button" className="btn" onClick={() => setShown(null)}>Next one</button><button type="button" className="text" onClick={() => update((b) => { const { [cur.key]: _, ...ratings } = b.ratings; return { ratings } })}>Change answer</button></div>
             </div>
           ) : <button type="button" className="text" onClick={() => setSkipped([...skipped, cur.key])}>I don't remember</button>}
         </div>

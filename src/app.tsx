@@ -4,7 +4,7 @@ import type { Book, Fund, Segment } from './lib/types'
 import { onOrAfter } from './lib/engine'
 import { Delta, Icon, Logo, Sure } from './ui/bits'
 import { GapChart } from './ui/charts'
-import { day, inr, pct, plural, price, short, signed, signedPct, SURE } from './lib/format'
+import { day, inr, pct, plural, price, money, short, signed, signedPct, SURE } from './lib/format'
 import { AddDialog, OrphanDialog, SettingsDialog, save, type Tab } from './pages/dialogs'
 import { Overview } from './pages/overview'
 import { Next } from './pages/next'
@@ -67,9 +67,9 @@ export function App() {
           <div className="hero">
             <h1>{TITLES[page][0]}<br />{TITLES[page][1]}</h1>
             {show && s && <div className="stats">
-              <Stat icon="wallet" label={`Your ${what} now`} value={short(s.youNow)}><Delta v={s.youNow - s.putNow}>{signedPct(s.youNow / s.putNow - 1)}</Delta></Stat>
-              <Stat icon="twin" label="Your twin's money" value={short(s.twinNow)}><Delta v={s.twinNow - s.putNow}>{signedPct(s.twinNow / s.putNow - 1)}</Delta></Stat>
-              <Stat icon="gap" label={s.gap >= 0 ? 'You are ahead by' : 'You are behind by'} value={short(Math.abs(s.gap))}><Delta v={s.gap}>{signedPct(s.gap / s.twinNow)}</Delta></Stat>
+              <Stat icon="wallet" label={`Your ${what} now`} value={money(s.youNow)}><Delta v={s.youNow - s.putNow}>{signedPct(s.youNow / s.putNow - 1)}</Delta></Stat>
+              <Stat icon="twin" label="Your twin's money" value={money(s.twinNow)}><Delta v={s.twinNow - s.putNow}>{signedPct(s.twinNow / s.putNow - 1)}</Delta></Stat>
+              <Stat icon="gap" label={s.gap >= 0 ? 'You are ahead by' : 'You are behind by'} value={money(Math.abs(s.gap))}><Delta v={s.gap}>{signedPct(s.gap / s.twinNow)}</Delta></Stat>
             </div>}
           </div>
         )}
@@ -77,6 +77,7 @@ export function App() {
           <div className="bar">
             <span className="round lit"><Icon n="fund" /></span>
             <p><b>{fundLabel(fund.name)}</b><span>NAV {price(nav[1])} on {day(nav[0])}{fund.origin === 'saved' ? ', saved copy' : ''}</span></p>
+            {book.example && has && <p className="example"><b>{book.example.title}</b><span>{book.example.note}</span></p>}
             {has && <div className="actions">
               {failed.length > 0 && <button className="alert" onClick={retry}><Icon n="warn" />{plural(failed.length, 'price')} did not load. Try again</button>}
               {!!m?.orphans.length && <button className="alert" onClick={() => setDialog('orphans')}><Icon n="warn" />{plural(m.orphans.length, 'sell')} with no matching buy</button>}
@@ -87,7 +88,6 @@ export function App() {
             {!has && <div className="actions"><button className="btn main" onClick={() => add()}>Add trades</button></div>}
           </div>
         )}
-        {book.example && has && <p className="note example"><b>{book.example.title}</b> {book.example.note}</p>}
         {PREVIEW && has && !book.example && failed.length > 0 && <p className="note">This preview has saved prices for about 50 shares. The full app loads live prices for every NSE and BSE share, and can download reports.</p>}
         {saveError && <p className="note bad" role="alert"><Icon n="warn" /> This browser is not saving your changes. Save a backup from Settings before you close the tab.</p>}
         <main>{body}</main>
@@ -103,7 +103,7 @@ export function App() {
 const gateHidden = (m: Model | null, b: Book) => (b.guess || b.guessSkipped ? m : null)
 const fundLabel = (n: string) => n.replace(/\s*-\s*/g, ' ').replace(/\s*Growth\s*Option\s*/i, ' ').replace(/\s*Direct\s*$/i, ', direct plan').replace(/\s+,/g, ',').trim()
 const Loading = ({ text }: { text: string }) => <section className="card empty loading" role="status"><span className="spin" /><p>{text}</p></section>
-const Stat = ({ icon, label, value, children }: { icon: string; label: string; value: string; children: React.ReactNode }) => <div className="stat"><span className="tile"><Icon n={icon} s={24} /></span><div><span>{label}</span><p><strong>{value}</strong>{children}</p></div></div>
+const Stat = ({ icon, label, value, children }: { icon: string; label: string; value: string; children: React.ReactNode }) => <div className="stat"><span className="tile"><Icon n={icon} s={20} /></span><div><span>{label}</span><p><strong>{value}</strong>{children}</p></div></div>
 
 function useMenu() {
   const [open, set] = useState(false), ref = useRef<HTMLDivElement>(null)

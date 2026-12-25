@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type KeyboardEvent } from 'react'
 import type { Sim } from '../lib/engine'
 import type { Trade } from '../lib/types'
-import { day, inr, month, plural, short, signed } from '../lib/format'
+import { day, inr, money, month, plural, short, signed } from '../lib/format'
 
 function useWidth(initial = 700) {
   const ref = useRef<HTMLDivElement>(null)
@@ -30,7 +30,7 @@ export function GapChart({ sim, range, height = 250, showPut = true, width }: { 
     return Math.max(0, i)
   }, [sim, range])
   const n = sim.days.length - from
-  const L = 6, R = 58, T = 14, B = 24
+  const L = 52, R = 48, T = 14, B = 24
   const g = useMemo(() => {
     let lo = Infinity, hi = -Infinity
     for (let i = from; i < sim.days.length; i++) { lo = Math.min(lo, sim.you[i], sim.twin[i], showPut ? sim.put[i] : Infinity); hi = Math.max(hi, sim.you[i], sim.twin[i], showPut ? sim.put[i] : -Infinity) }
@@ -81,7 +81,7 @@ export function GapChart({ sim, range, height = 250, showPut = true, width }: { 
         {showPut && <path d={g.stepLine} className="line-put" />}
         <path d={g.twin} className="line-twin" /><path d={g.you} className="line-you" />
         {g.labels.map((l, k) => <text key={k} x={g.x(l.i)} y={height - 6} textAnchor={k === 0 ? 'start' : k === g.labels.length - 1 ? 'end' : 'middle'} className="axis">{l.t}</text>)}
-        {g.yt.filter((v) => v > 0).map((v) => <text key={'t' + v} x={L} y={g.y(v) - 5} className="ytick">{short(v)}</text>)}
+        {g.yt.filter((v) => v > 0).map((v) => <text key={'t' + v} x={0} y={g.y(v) + 4} className="ytick">{short(v)}</text>)}
         <circle cx={g.x(last)} cy={g.y(sim.twin[last])} r="4" className="dot-twin" /><circle cx={g.x(last)} cy={g.y(sim.you[last])} r="4" className="dot-you" />
         <text x={w - R + 10} y={ey + 4} className="end">You</text><text x={w - R + 10} y={et + 4} className="end">Twin</text>
         {h != null && <g><line x1={g.x(h)} x2={g.x(h)} y1={T} y2={height - B} className="cross" /><circle cx={g.x(h)} cy={g.y(sim.twin[h])} r="4" className="dot-twin" /><circle cx={g.x(h)} cy={g.y(sim.you[h])} r="4" className="dot-you" /></g>}
@@ -124,7 +124,7 @@ export function Activity({ trades, months }: { trades: Trade[]; months: string[]
 
 export interface Bar { label: string; sub?: string; value: number }
 /** Bars either side of zero: ahead of the twin to the right, behind to the left. */
-export function Diverging({ bars, format = short }: { bars: Bar[]; format?: (n: number) => string }) {
+export function Diverging({ bars, format = money }: { bars: Bar[]; format?: (n: number) => string }) {
   const lo = Math.min(0, ...bars.map((b) => b.value)), hi = Math.max(0, ...bars.map((b) => b.value)), span = hi - lo || 1
   const zero = (-lo / span) * 100
   return (

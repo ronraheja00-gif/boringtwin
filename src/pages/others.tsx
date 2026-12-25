@@ -5,7 +5,7 @@ import { splitAfter, valueAt, onOrAfter, type Market } from '../lib/engine'
 import { parseContract, ticker } from '../lib/contracts'
 import { Diverging, GapChart, type Range } from '../ui/charts'
 import { Chip, Icon, Pills, Sure } from '../ui/bits'
-import { day, inr, pct, plural, price, short, signed, signedPct, FELT, SURE } from '../lib/format'
+import { day, inr, pct, plural, price, money, signed, signedPct, FELT, SURE } from '../lib/format'
 import { LotTable } from './table'
 
 type Update = (p: Partial<Book> | ((b: Book) => Partial<Book>)) => void
@@ -45,9 +45,9 @@ export function Fno({ m, onAdd }: { m: Model; onAdd: () => void }) {
       <section className="card chart-card">
         <header><h2>The same cash in the index fund</h2><Pills label="Period" value={range} onChange={setRange} options={[['6M', '6M'], ['1Y', '1Y'], ['3Y', '3Y'], ['All', 'All']]} /></header>
         <div className="figures">
-          <p><strong>{short(sim.putNow)}</strong><span>Cash your F&O needed</span></p><p><strong>{signed(Math.max(...lots.map((l) => l.pnl)))}</strong><span>Best contract</span></p><p><strong>{signed(Math.min(...lots.map((l) => l.pnl)))}</strong><span>Worst contract</span></p>
+          <p><strong>{money(sim.putNow)}</strong><span>Cash your F&O needed</span></p><p><strong>{signed(Math.max(...lots.map((l) => l.pnl)))}</strong><span>Best contract</span></p><p><strong>{signed(Math.min(...lots.map((l) => l.pnl)))}</strong><span>Worst contract</span></p>
         </div>
-        <GapChart sim={sim} range={range} height={410} />
+        <GapChart sim={sim} range={range} height={325} />
         <p className="legend"><span><i className="k-you" />You</span><span><i className="k-twin" />Twin</span><span><i className="k-put" />Cash put in</span></p>
         <p className="foot">Only F&O trades, as if this were your whole account. Open contracts are carried at cost.</p>
       </section>
@@ -57,7 +57,7 @@ export function Fno({ m, onAdd }: { m: Model; onAdd: () => void }) {
           <div><dt>Closed the same day</dt><dd>{s.hours}</dd></div><div><dt>Closed on expiry day</dt><dd>{s.expiry.length}</dd></div>
           <div><dt>Made on expiry day</dt><dd>{signed(s.expiry.reduce((a, l) => a + l.pnl, 0))}</dd></div>
         </dl>
-        <h3 className="sub">Profit or loss by underlying</h3><Diverging bars={s.under.slice(0, 6)} />
+        {s.under.length > 1 && <><h3 className="sub">Profit or loss by underlying</h3><Diverging bars={s.under.slice(0, 6)} /></>}
       </section>
       {Facts}</div>
     </div>
@@ -92,18 +92,18 @@ export function Ipos({ m, book, ipos, market, pending, update }: { m: Model | nu
         <p className="hint">Return on one retail lot, minus what the fund returned from the day the issue closed.</p>
         <Diverging bars={[...rows].sort((a, b) => v(b) - v(a)).map((r) => ({ label: r.name, value: v(r) }))} format={(n) => pct(n, 0)} />
       </section>
-      <div className="stack">
+      <div className="stack joined">
         <section className="card facts"><p className="big">{beat} of {rows.length}</p><p>{how === 'held' ? 'have beaten the index fund for someone who held on.' : 'beat the index fund for someone who sold at the first day\'s close.'}</p>
           <p className="hint">Well known mainboard IPOs from 2021 to 2025, chosen for being talked about. This assumes you got an allotment, which most applicants for popular issues did not.</p></section>
-        {m?.ipo.sim && <section className="card facts"><header><h2>Your allotments</h2></header><p className="big">{signed(m.ipo.sim.gap)}</p><p>against the same {short(m.ipo.sim.putNow)} in the fund.</p></section>}
+        {m?.ipo.sim && <section className="card facts"><header><h2>Your allotments</h2></header><p className="big">{signed(m.ipo.sim.gap)}</p><p>against the same {money(m.ipo.sim.putNow)} in the fund.</p></section>}
         <section className="card facts"><header><h2>Small IPOs</h2></header><p>An RBI study found several SME IPOs jumped on listing, then fell below their issue price within a short time.</p><Link href="https://www.business-standard.com/markets/ipo/recent-sme-ipos-show-sharp-listing-gains-quick-reversal-rbi-study-125102100487_1.html">Read the report</Link></section>
       </div>
     </div>
     <section className="positions"><header><h2>The numbers for one lot</h2></header><div className="scroll"><table>
-      <thead><tr><th>IPO</th><th>Issue closed</th><th className="n">Issue price</th><th className="n">One lot cost</th><th className="n">First day close</th><th className="n">Held till now</th><th className="n">Fund till now</th><th>Held, against twin</th><th><span className="sr">Add</span></th></tr></thead>
-      <tbody>{rows.map((r) => <tr key={r.symbol}><td><b>{r.name}</b><small><Link href={r.source}>Issue details</Link></small></td><td>{day(r.close)}</td><td className="n">{price(r.price)}<small>{r.lot} shares</small></td><td className="n">{inr(r.cost)}</td>
+      <thead><tr><th>IPO</th><th>Issue closed</th><th className="n">Issue price</th><th className="n">One lot cost</th><th className="n">First day close</th><th className="n">Held till now</th><th className="n">Fund till now</th><th>Held, against twin</th>{!book.example && <th><span className="sr">Add</span></th>}</tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.symbol}><td><b><a href={r.source} target="_blank" rel="noreferrer" title={`${r.name} issue details`}>{r.name}</a></b><small>{r.symbol}</small></td><td>{day(r.close)}</td><td className="n">{price(r.price)}<small>{r.lot} shares</small></td><td className="n">{inr(r.cost)}</td>
         <td className="n">{inr(r.first)}<small>{signedPct(r.first / r.cost - 1)}</small></td><td className="n">{inr(r.now)}<small>{signedPct(r.now / r.cost - 1)}</small></td><td className="n">{inr(r.twinNow)}<small>{signedPct(r.twinNow / r.cost - 1)}</small></td><td><Chip gap={r.now - r.twinNow} /></td>
-        <td>{book.example ? null : mine(r) ? <span className="hint">In your trades</span> : <button className="btn small" onClick={() => update((b) => ({ trades: [...b.trades, { id: 'ipo-' + r.symbol, date: r.close, symbol: r.symbol, side: 'buy', qty: r.lot, price: r.price, segment: 'IPO', exchange: 'NSE' }] }))}>I got this</button>}</td></tr>)}</tbody>
+        {!book.example && <td>{mine(r) ? <span className="hint">In your trades</span> : <button className="btn small" onClick={() => update((b) => ({ trades: [...b.trades, { id: 'ipo-' + r.symbol, date: r.close, symbol: r.symbol, side: 'buy', qty: r.lot, price: r.price, segment: 'IPO', exchange: 'NSE' }] }))}>I got this</button>}</td>}</tr>)}</tbody>
     </table></div></section>
   </>
 }
@@ -116,18 +116,18 @@ export function Reflect({ m, book, update }: { m: Model; book: Book; update: Upd
   const hi = rated.filter((d) => book.ratings[d.key] >= 4), hiBeat = hi.filter((d) => d.gap > 0).length
   const todo = m.decisions.filter((d) => reveal || !book.ratings[d.key]).sort((a, b) => b.put - a.put)
   return <>
-    <div className="deck reflect">
+    <div className="deck two">
       <section className="card"><header><h2>Did being sure help?</h2></header>
         <p className="hint">For each answer, how many of those buys beat the index fund.</p>
         <ul className="calib">{rows.map((r) => <li key={r.label}><span>{r.label}</span><div className="track">{r.n > 0 && <i style={{ width: `max(3px, ${(r.beat / r.n) * 100}%)` }} />}</div><b>{r.n ? `${r.beat} of ${r.n}` : 'None yet'}</b><em>{r.n ? signed(r.gap) : ''}</em></li>)}</ul>
         <p className="foot">{hi.length >= 3 ? `You were very sure or certain ${plural(hi.length, 'time')}. ${hiBeat} of those beat the twin.` : `Rate ${3 - hi.length} more ${hi.length === 2 ? 'buy' : 'buys'} as very sure or certain to see how often that feeling was right.`}</p>
       </section>
-      <section className="card"><header><h2>What you thought, what happened</h2></header>
+      <div className="stack joined"><section className="card"><header><h2>What you thought, what happened</h2></header>
         {book.guess ? <div className="thought"><p><strong>₹{book.guess.per100}</strong>is what you guessed on {day(book.guess.at)}, for every ₹100 your twin has. You were {FELT[book.guess.sure - 1]}.</p><p><strong>₹{real}</strong>is what you have today.</p>
           <p>{Math.abs(book.guess.per100 - real) <= 3 ? 'Your sense of your own results is accurate.' : book.guess.per100 > real ? `You remembered your results ₹${book.guess.per100 - real} better than they are.` : `You have done ₹${real - book.guess.per100} better than you thought.`}</p></div> : <p>You skipped the first guess. You have ₹{real} for every ₹100 your twin has.</p>}
         <button className="btn" onClick={() => update({ guess: null, guessSkipped: false })}>Guess again</button>
       </section>
-      <section className="card facts"><header><h2>Why we ask</h2></header><p>Investors tend to remember their returns as better than they were, and remember winners more than losers.</p><p>In the same research, people who looked up their real trades became less overconfident and planned to trade less.</p><Link href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8433511/">Walters and Fernbach, PNAS 2021</Link></section>
+      <section className="card facts"><header><h2>Why we ask</h2></header><p>Investors tend to remember their returns as better than they were, and remember winners more than losers.</p><p>In the same research, people who looked up their real trades became less overconfident and planned to trade less.</p><Link href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8433511/">Walters and Fernbach, PNAS 2021</Link></section></div>
     </div>
     <section className="positions"><header><h2>{reveal ? 'All decisions' : 'Not rated yet'}</h2><Pills label="Show" value={reveal ? 'all' : 'todo'} onChange={(v) => setReveal(v === 'all')} options={[['todo', 'Not rated'], ['all', 'All']]} /><span className="pager">{plural(todo.length, 'decision')}</span></header>
       <ul className="rate-list">{todo.slice(0, many).map((d) => { const r = book.ratings[d.key]; return <li key={d.key}><div><b>{d.symbol}</b><small>{day(d.open)}, {inr(d.put)}</small></div><Sure value={r} labels={SURE} onPick={(n) => update((b) => ({ ratings: { ...b.ratings, [d.key]: n } }))} /><span className="after">{r ? <><Chip gap={d.gap} /> {signed(d.gap)}</> : 'Result shows after you rate it'}</span></li> })}
