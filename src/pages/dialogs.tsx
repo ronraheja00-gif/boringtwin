@@ -15,7 +15,7 @@ const FIELDS: [Field, string, boolean][] = [['date', 'Date', true], ['symbol', '
 export function AddDialog({ book, update, onClose, start = 'file' }: { book: Book; update: Update; onClose: () => void; start?: Tab }) {
   const [tab, setTab] = useState<Tab>(start)
   const add = (t: Trade[], w: Book['withdrawals'] = []) => update((b) => {
-    if (b.example) return { ...EMPTY, trades: t, withdrawals: w }
+    if (b.example) return { ...EMPTY, plans: b.plans, trades: t, withdrawals: w }
     const have = new Set(b.trades.map((x) => x.id))
     return { trades: [...b.trades, ...t.filter((x) => !have.has(x.id))], withdrawals: [...b.withdrawals, ...w] }
   })
@@ -99,18 +99,30 @@ const Preview = ({ trades }: { trades: Trade[] }) => (
   </div>
 )
 
+type Hit = { symbol: string; name: string }
+/** Company search for shares and IPOs, plain text for contracts. */
+export function SymbolBox({ value, onChange, kind }: { value: string; onChange: (s: string) => void; kind: Segment }) {
+  const [hits, setHits] = useState<Hit[]>([]), [picked, setPicked] = useState('')
+  useEffect(() => {
+    if (kind === 'FO' || value.trim().length < 2 || value === picked) { setHits([]); return }
+    let live = true
+    const h = setTimeout(() => api<Hit[]>('/api/search?q=' + encodeURIComponent(value)).then((r) => { if (live) setHits(r) }).catch(() => {}), 250)
+    return () => { live = false; clearTimeout(h) }
+  }, [value, kind, picked])
+  return (
+    <label className="full combo">{kind === 'FO' ? 'Contract' : 'Company or symbol'}
+      <input required value={value} onChange={(e) => onChange(e.target.value)} placeholder={kind === 'FO' ? 'NIFTY27JAN25000CE' : 'Type a name or NSE symbol'} autoComplete="off" />
+      {hits.length > 0 && <ul>{hits.map((h) => <li key={h.symbol}><button type="button" onClick={() => { onChange(h.symbol); setPicked(h.symbol); setHits([]) }}><b>{h.symbol.replace(/\.NS$/, '').replace(/\.BO$/, ' on BSE')}</b><span>{h.name}</span></button></li>)}</ul>}
+    </label>
+  )
+}
+
 function TypeTab({ add }: { add: (t: Trade[]) => void }) {
   const [seg, setSeg] = useState<Segment>('EQ')
   const [side, setSide] = useState<'buy' | 'sell'>('buy')
-  const [sym, setSym] = useState(''), [hits, setHits] = useState<{ symbol: string; name: string }[]>([]), [picked, setPicked] = useState('')
+  const [sym, setSym] = useState('')
   const [f, setF] = useState({ date: today(), qty: '', price: '' })
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
-  useEffect(() => {
-    if (seg === 'FO' || sym.trim().length < 2 || sym === picked) { setHits([]); return }
-    let live = true
-    const h = setTimeout(() => api<typeof hits>('/api/search?q=' + encodeURIComponent(sym)).then((r) => { if (live) setHits(r) }).catch(() => {}), 250)
-    return () => { live = false; clearTimeout(h) }
-  }, [sym, seg, picked])
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const s = cleanSymbol(sym), bse = /\.BO$/.test(s), symbol = s.replace(/\.(NS|BO)$/, '')
@@ -120,17 +132,14 @@ function TypeTab({ add }: { add: (t: Trade[]) => void }) {
       try { await api('/api/price?symbol=' + encodeURIComponent(ticker(symbol, bse ? 'BSE' : 'NSE'))) } catch (x: any) { if (x.status === 404 || x.status === 400) return setMsg({ ok: false, t: `No NSE or BSE share called ${symbol}. Pick one from the list.` }) }
     }
     add([{ id: uid(), date: f.date, symbol, side: seg === 'IPO' ? 'buy' : side, qty: +f.qty, price: +f.price, segment: seg, exchange: bse ? 'BSE' : 'NSE' }])
-    setMsg({ ok: true, t: `Added ${num(+f.qty)} ${symbol} at ${price(+f.price)}.` }); setSym(''); setPicked(''); setF({ ...f, qty: '', price: '' })
+    setMsg({ ok: true, t: `Added ${num(+f.qty)} ${symbol} at ${price(+f.price)}.` }); setSym(''); setF({ ...f, qty: '', price: '' })
   }
   return (
     <form onSubmit={submit} className="form">
       <Pills label="What was it" value={seg} onChange={(v) => { setSeg(v); setMsg(null) }} options={[['EQ', 'Shares'], ['FO', 'F&O'], ['IPO', 'IPO allotment']]} />
       {seg !== 'IPO' && <Pills label="Side" value={side} onChange={setSide} options={[['buy', 'Bought'], ['sell', 'Sold']]} />}
       <div className="fields">
-        <label className="full combo">{seg === 'FO' ? 'Contract' : 'Company or symbol'}
-          <input required value={sym} onChange={(e) => setSym(e.target.value)} placeholder={seg === 'FO' ? 'NIFTY25JAN24000CE' : 'Type a name or NSE symbol'} autoComplete="off" />
-          {hits.length > 0 && <ul>{hits.map((h) => <li key={h.symbol}><button type="button" onClick={() => { setSym(h.symbol); setPicked(h.symbol); setHits([]) }}><b>{h.symbol.replace(/\.NS$/, '').replace(/\.BO$/, ' on BSE')}</b><span>{h.name}</span></button></li>)}</ul>}
-        </label>
+        <SymbolBox value={sym} onChange={setSym} kind={seg} />
         <label>{seg === 'IPO' ? 'Date the money was blocked' : 'Date'}<input type="date" required max={today()} min="2013-01-02" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
         <label>{seg === 'FO' ? 'Quantity (not lots)' : 'Shares'}<input type="number" required min="0.0001" step="any" inputMode="decimal" value={f.qty} onChange={(e) => setF({ ...f, qty: e.target.value })} /></label>
         <label>{seg === 'IPO' ? 'Issue price' : 'Price each'}<input type="number" required min="0" step="any" inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></label>

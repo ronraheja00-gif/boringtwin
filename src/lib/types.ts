@@ -8,7 +8,9 @@ export interface Withdrawal { id: string; date: string; amount: number }
 export interface Fund { code: string; name: string; d: [string, number][]; origin: string; fetchedAt: number }
 export interface Price { symbol: string; name: string; c: [string, number][]; splits: [string, number][]; divs: [string, number][]; origin?: string }
 export interface Guess { per100: number; sure: number; at: string }
+export interface Plan { id: string; date: string; kind: Segment; symbol: string; amount: number; sure: number; why: string; did?: 'bought' | 'skipped' }
 export interface Book {
+  plans?: Plan[]
   trades: Trade[]; withdrawals: Withdrawal[]; ratings: Record<string, number>
   guess: Guess | null; guessSkipped?: boolean; marginPct: number; example?: { title: string; note: string } | null
 }

@@ -4,8 +4,8 @@ import { buildLots, bySymbol, decisions, simulate, tickersFor, type Market } fro
 import { ticker } from './lib/contracts'
 
 const KEY = 'boring-twin:v1'
-export const EMPTY: Book = { trades: [], withdrawals: [], ratings: {}, guess: null, guessSkipped: false, marginPct: 15, example: null }
-export const validBook = (b: any): b is Book => !!b && Array.isArray(b.trades) && b.trades.every((t: any) => t && typeof t.symbol === 'string' && /^\d{4}-\d\d-\d\d$/.test(t.date) && t.qty > 0 && t.price >= 0 && (t.side === 'buy' || t.side === 'sell') && ['EQ', 'FO', 'IPO'].includes(t.segment)) && (!b.withdrawals || (Array.isArray(b.withdrawals) && b.withdrawals.every((w: any) => w && /^\d{4}-\d\d-\d\d$/.test(w.date) && w.amount > 0)))
+export const EMPTY: Book = { trades: [], withdrawals: [], ratings: {}, guess: null, guessSkipped: false, plans: [], marginPct: 15, example: null }
+export const validBook = (b: any): b is Book => !!b && Array.isArray(b.trades) && b.trades.every((t: any) => t && typeof t.symbol === 'string' && /^\d{4}-\d\d-\d\d$/.test(t.date) && t.qty > 0 && t.price >= 0 && (t.side === 'buy' || t.side === 'sell') && ['EQ', 'FO', 'IPO'].includes(t.segment)) && (!b.withdrawals || (Array.isArray(b.withdrawals) && b.withdrawals.every((w: any) => w && /^\d{4}-\d\d-\d\d$/.test(w.date) && w.amount > 0))) && (!b.plans || (Array.isArray(b.plans) && b.plans.every((p: any) => p && typeof p.symbol === 'string' && /^\d{4}-\d\d-\d\d$/.test(p.date) && p.amount > 0 && p.sure >= 1 && p.sure <= 5 && ['EQ', 'FO', 'IPO'].includes(p.kind))))
 function load(): Book {
   try { const b = JSON.parse(localStorage.getItem(KEY) || 'null'); if (validBook(b)) return { ...EMPTY, ...b } } catch { /* unreadable: start clean */ }
   return EMPTY
@@ -53,9 +53,10 @@ export function useMarket(book: Book, wantIpos: boolean) {
 
   const need = useMemo(() => {
     const s = new Set(tickersFor(book.trades))
+    for (const p of book.plans || []) if (p.kind === 'EQ') s.add(ticker(p.symbol))
     if (wantIpos) ipos.forEach((i) => s.add(ticker(i.symbol)))
     return [...s].sort()
-  }, [book.trades, wantIpos, ipos])
+  }, [book.trades, book.plans, wantIpos, ipos])
 
   useEffect(() => {
     const todo = need.filter((t) => !asked.current.has(t))

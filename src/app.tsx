@@ -7,12 +7,13 @@ import { GapChart } from './ui/charts'
 import { day, inr, pct, plural, price, short, signed, signedPct, SURE } from './lib/format'
 import { AddDialog, OrphanDialog, SettingsDialog, save, type Tab } from './pages/dialogs'
 import { Overview } from './pages/overview'
+import { Next } from './pages/next'
 import { Fno, Ipos, Method, Reflect, Trades } from './pages/others'
 
-const PAGES = { overview: 'Overview', trades: 'Trades', fno: 'F&O', ipos: 'IPOs', reflect: 'Reflect', method: 'Method' } as const
+const PAGES = { overview: 'Overview', trades: 'Trades', fno: 'F&O', ipos: 'IPOs', reflect: 'Reflect', next: 'Next trade', method: 'Method' } as const
 type Page = keyof typeof PAGES
 const EXAMPLES: Record<Segment, string> = { IPO: 'One lot of 18 well known IPOs at the issue price, never sold.', EQ: '₹50,000 each quarter in the best performing of 30 large shares from the quarter before, sold at quarter end. NSE closing prices.', FO: 'One at-the-money Nifty call a month since July 2024, sold a trading day before expiry. NSE closing prices.' }
-const TITLES: Record<Page, [string, string]> = { overview: ['You and your', 'boring twin'], trades: ['Every trade,', 'next to the index'], fno: ['Futures and options,', 'next to the index'], ipos: ['IPOs, next to', 'the index'], reflect: ['How sure you were,', 'how it went'], method: ['How it works,', 'and why'] }
+const TITLES: Record<Page, [string, string]> = { overview: ['You and your', 'boring twin'], trades: ['Every trade,', 'next to the index'], fno: ['Futures and options,', 'next to the index'], ipos: ['IPOs, next to', 'the index'], reflect: ['How sure you were,', 'how it went'], next: ['Before your', 'next trade'], method: ['How it works,', 'and why'] }
 const route = (): Page => { const h = location.hash.replace(/^#\/?/, ''); return h in PAGES ? (h as Page) : 'overview' }
 
 export function App() {
@@ -29,21 +30,23 @@ export function App() {
   const add = (t: Tab = 'file') => { setTab(t); setDialog('add') }
   const example = async (only?: Segment) => {
     setLoadErr('')
-    try { const x = await api<{ title: string; note: string; trades: Book['trades'] } | null>('/api/example'); if (!x) throw new Error('The example is missing. Run npm run snapshot.'); update({ ...EMPTY, trades: x.trades.filter((t) => !only || t.segment === only), example: { title: x.title, note: only ? EXAMPLES[only] : x.note } }); location.hash = '#overview' } catch (e: any) { setLoadErr(e.message) }
+    try { const x = await api<{ title: string; note: string; trades: Book['trades'] } | null>('/api/example'); if (!x) throw new Error('The example is missing. Run npm run snapshot.'); update((b) => ({ ...EMPTY, plans: b.plans, trades: x.trades.filter((t) => !only || t.segment === only), example: { title: x.title, note: only ? EXAMPLES[only] : x.note } })); location.hash = '#overview' } catch (e: any) { setLoadErr(e.message) }
   }
   const gate = !!m?.total && !book.guess && !book.guessSkipped && page !== 'method' && page !== 'ipos'
-  const open = page === 'method' || page === 'ipos'
+  const open = page === 'method' || page === 'ipos' || (page === 'next' && !has)
 
   let body
   if (!fund || !market) body = error ? <section className="card empty"><h2>The fund's prices could not be loaded</h2><p>{error}</p><button className="btn main" onClick={retry}>Try again</button></section> : <Loading text="Loading fund prices" />
   else if (page === 'method') body = <Method fundName={fundLabel(fund.name)} />
   else if (page === 'ipos') body = <Ipos m={gateHidden(m, book)} book={book} ipos={ipos} market={market} pending={pending} update={update} />
+  else if (page === 'next' && !has) body = <Next m={null} book={book} market={market} update={update} />
   else if (!has) body = <Welcome fund={fund} onAdd={() => add()} onExample={() => example()} err={loadErr} />
   else if (!m) body = <Loading text={`Loading prices for ${plural(pending, 'symbol')}`} />
   else if (!m.total) body = <section className="card empty"><h2>No complete positions yet</h2><p>{m.orphans.length ? 'The file has sells but no buys to match them with.' : 'Add a buy to start your twin.'}</p><button className="btn main" onClick={() => (m.orphans.length ? setDialog('orphans') : add())}>{m.orphans.length ? 'Fill in the buys' : 'Add trades'}</button></section>
   else if (gate) body = <Gate m={m} update={update} />
   else if (page === 'overview') body = <Overview m={m} book={book} update={update} />
   else if (page === 'trades') body = <Trades m={m} book={book} update={update} />
+  else if (page === 'next') body = <Next m={m} book={book} market={market} update={update} />
   else if (page === 'fno') body = <Fno m={m} onAdd={() => add()} />
   else body = <Reflect m={m} book={book} update={update} />
 
@@ -57,8 +60,8 @@ export function App() {
       <div className="frame">
         <header className="top">
           <a className="brand" href="#overview"><Logo />Boring Twin</a>
-          <nav aria-label="Pages">{(Object.keys(PAGES) as Page[]).map((p) => <a key={p} href={'#' + p} aria-current={p === page ? 'page' : undefined}>{PAGES[p]}</a>)}</nav>
-          {has && <BookMenu book={book} onExample={example} onClear={() => { update(EMPTY); location.hash = '#overview' }} />}
+          <nav aria-label="Pages">{(Object.keys(PAGES) as Page[]).map((p) => <a key={p} href={'#' + p} aria-current={p === page ? 'page' : undefined}>{PAGES[p]}{p === 'next' && <span className="beta">Beta</span>}</a>)}</nav>
+          {has && <BookMenu book={book} onExample={example} onClear={() => { update((b) => ({ ...EMPTY, plans: b.plans })); location.hash = '#overview' }} />}
         </header>
         {(has || open) && (
           <div className="hero">

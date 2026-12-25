@@ -4,6 +4,7 @@ import { parseContract, monthlyExpiry } from '../src/lib/contracts'
 import { toSheet, toTrades, parseDate } from '../src/lib/import'
 // @ts-ignore plain JS
 import { applyMissedSplits } from '../server/market.js'
+import { fundWindows, recordFor, median } from '../src/lib/next'
 import type { Trade } from '../src/lib/types'
 
 // Synthetic round-number market: arithmetic fixtures only, never shipped to the app.
@@ -87,4 +88,16 @@ describe('reading files', () => {
     expect(trades[0]).toMatchObject({ symbol: 'A', price: 105, date: '2024-02-05' }); expect(skipped).toHaveLength(1)
   })
   it('reads day-first dates', () => { expect(parseDate('05/02/2024')).toBe('2024-02-05'); expect(parseDate('5 Feb 24')).toBe('2024-02-05'); expect(parseDate('31-02-2024')).toBeNull() })
+})
+describe('next trade', () => {
+  it('measures every past stretch of the fund', () => {
+    const d = Array.from({ length: 101 }, (_, i) => [new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), i % 2 ? 110 : 100] as [string, number])
+    expect(fundWindows(d, 1)).toMatchObject({ n: 100, up: 0.5 }); expect(fundWindows(d, 2)).toMatchObject({ n: 99, up: 0, mid: 0 }); expect(fundWindows(d, 90)).toBeNull()
+  })
+  it('sums up your own trades of one kind', () => {
+    const { lots } = buildLots([T(1, 'buy', 1, 100), T(3, 'sell', 1, 40), T(5, 'buy', 1, 100), T(9, 'sell', 1, 180)], mkt([100, 100, 40, 40, 100, 100, 100, 100, 180]))
+    const r = recordFor(lots, 'EQ', { [`EQ|A|${days[0]}`]: 5 }, 5, days[10])!
+    expect(r).toMatchObject({ n: 2, beat: 1, days: 3, sureN: 1, sureBeat: 0 }); expect(r.mid).toBeCloseTo(0.1); expect(r.worst).toBeCloseTo(-0.6); expect(r.buckets.map((b) => b.n)).toEqual([1, 0, 0, 0, 1])
+    expect(recordFor(lots, 'FO', {}, 1, days[10])).toBeNull(); expect(median([3, 1, 2])).toBe(2)
+  })
 })

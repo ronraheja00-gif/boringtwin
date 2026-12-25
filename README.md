@@ -19,6 +19,7 @@ Open http://localhost:4173. For development use `npm run dev`. Behind a proxy, s
 - **Overview** shows your money, the twin's money and the gap. A guess comes first, the real number after.
 - **Confidence check** asks how sure you were about one buy at a time, then shows how it did.
 - **F&O** and **IPOs** compare the same cash in the index fund.
+- **Next trade (beta)** shows your own record with that kind of trade before you place one, beside how the fund did over the same length of time. Saved plans are tracked against the fund. Nothing is blocked.
 - **When you are ahead**, the risk taken and the lead without your best trade are shown beside the gain.
 - **Import** reads CSV and XLSX tradebooks (Zerodha format, Groww-style order history, or any file after matching columns). Sells with no buy are flagged, and known IPO allotments are filled in.
 - **Report** prints to PDF or exports CSV. Trades stay in the browser; the server only receives ticker symbols and search text.
